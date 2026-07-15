@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advocate AI - Indian Legal Advisor</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-scale-balanced brand-logo"></i>
+                <div class="brand-text">
+                    <h1>Advocate AI</h1>
+                    <span>AI Legal Advisor</span>
+                </div>
+            </div>
+
+            <!-- New Consultation Button -->
+            <button class="new-chat-btn" id="new-chat-btn">
+                <i class="fa-solid fa-plus"></i> New Consultation
+            </button>
+
+            <!-- Nav Tabs -->
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="chat-tab">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>Consult Assistant</span>
+                </button>
+                <button class="nav-item" data-tab="doc-tab">
+                    <i class="fa-solid fa-file-shield"></i>
+                    <span>Analyze Notice/Doc</span>
+                </button>
+                <button class="nav-item" data-tab="constitution-tab">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Constitution Hub</span>
+                </button>
+            </nav>
+
+            <!-- Chat History (Recent Cases) -->
+            <div class="history-section">
+                <h3>Recent Consultations</h3>
+                <ul class="history-list" id="chat-history-list">
+                    <!-- Loaded dynamically from localStorage -->
+                </ul>
+            </div>
+
+            <!-- Language Selection & Branding -->
+            <div class="sidebar-footer">
+                <div class="lang-selector-container">
+                    <label for="lang-select"><i class="fa-solid fa-language"></i> Language:</label>
+                    <select id="lang-select">
+                        <option value="detect">Auto Detect</option>
+                        <option value="English">English</option>
+                        <option value="Hindi">Hindi (हिन्दी)</option>
+                        <option value="Tamil">Tamil (தமிழ்)</option>
+                        <option value="Telugu">Telugu (తెలుగు)</option>
+                        <option value="Bengali">Bengali (বাংলা)</option>
+                        <option value="Marathi">Marathi (मराठी)</option>
+                        <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+                        <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+                        <option value="Malayalam">Malayalam (മലയാളം)</option>
+                    </select>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h2 id="current-tab-title">Legal Consult Assistant</h2>
+                    <p id="current-tab-desc">Describe your situation in plain words. Know your constitutional and civil rights under Indian Law.</p>
+                </div>
+                <div class="system-status">
+                    <span class="status-indicator"></span>
+                    <span>Gemma 4 Cloud Active</span>
+                </div>
+            </header>
+
+            <!-- Tab 1: Chat Assistant -->
+            <section id="chat-tab" class="tab-content active">
+                <div class="chat-layout">
+                    <div class="chat-messages-container" id="chat-messages">
+                        <div class="message system-message">
+                            <div class="message-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                            <div class="message-bubble">
+                                <p><strong>Namaste!</strong> I am <strong>Advocate AI</strong>, your AI assistant for Indian legal and constitutional rights.</p>
+                                <p>You can describe your legal concern or ask about your rights in your preferred language. I will guide you through relevant legal options, authorities to approach, and next steps.</p>
+                                <div class="quick-suggest-title">Common legal topics you can ask me about:</div>
+                                <div class="quick-chips">
+                                    <button class="chip" data-query="What are my rights if my landlord threatens to evict me without notice in India?">Tenant Eviction Rights</button>
+                                    <button class="chip" data-query="How do I file a Right to Information (RTI) application in India?">Filing an RTI</button>
+                                    <button class="chip" data-query="What are my rights if an employer terminates me without paying severance?">Labor/Termination Law</button>
+                                    <button class="chip" data-query="A company delivered a defective product and refuses a refund. What are my rights as a consumer?">Consumer Court Complaint</button>
+                                    <button class="chip" data-query="What are the fundamental rights guaranteed by Part III of the Indian Constitution?">Constitutional Rights</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input and Controls -->
+                    <div class="chat-input-area-wrapper">
+                        <!-- Mic Status Overlay (shows when recording) -->
+                        <div id="mic-status" class="mic-status-popup" style="display: none;">
+                            <span class="pulse-ring"></span>
+                            <span class="mic-status-text">Listening... Speak now</span>
+                        </div>
+                        
+                        <div class="chat-input-area">
+                            <!-- Attachment Button -->
+                            <button type="button" class="chat-tool-btn" id="chat-attach-btn" title="Attach Legal Notice / Document">
+                                <i class="fa-solid fa-paperclip"></i>
+                            </button>
+                            <input type="file" id="chat-file-input" accept=".pdf,.docx,.txt" style="display:none;">
+
+                            <form id="chat-form" class="input-form">
+                                <textarea id="chat-input" placeholder="Describe your legal situation, ask a question, or attach a document..." required rows="1"></textarea>
+                                
+                                <!-- Microphone Button -->
+                                <button type="button" class="chat-tool-btn mic-btn" id="chat-mic-btn" title="Speak (Voice Typing)">
+                                    <i class="fa-solid fa-microphone"></i>
+                                </button>
+
+                                <button type="submit" class="send-btn" id="send-btn" title="Send Message (Enter)">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 2: Document Notice Analyzer (Separate Tab for deep analysis) -->
+            <section id="doc-tab" class="tab-content">
+                <div class="doc-layout">
+                    <div class="upload-section">
+                        <div class="upload-card" id="drop-zone">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <h3>Upload Legal Document / Notice</h3>
+                            <p>Drag and drop or click to browse files</p>
+                            <span>Supports PDF, DOCX, or Plain Text (.txt) files</span>
+                            <input type="file" id="file-input" accept=".pdf,.docx,.txt" style="display:none;">
+                        </div>
+                        
+                        <div class="text-or-divider">
+                            <span>OR PASTE THE TEXT DIRECTLY BELOW</span>
+                        </div>
+                        
+                        <div class="paste-section">
+                            <textarea id="doc-paste-input" placeholder="Paste the legal notice or document text clause-by-clause here..."></textarea>
+                            <button id="analyze-btn" class="action-btn">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Document with Gemma 4
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="analysis-results-section" id="analysis-results" style="display:none;">
+                        <div class="results-header">
+                            <div class="results-doc-info">
+                                <i class="fa-solid fa-file-lines"></i>
+                                <span id="analyzed-filename">notice.pdf</span>
+                            </div>
+                            <button class="btn-clear" id="reset-doc-btn"><i class="fa-solid fa-rotate-left"></i> Analyze Another</button>
+                        </div>
+                        <div class="markdown-body" id="analysis-content">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: Constitution Hub -->
+            <section id="constitution-tab" class="tab-content">
+                <div class="hub-container">
+                    <div class="hub-header">
+                        <h2>The Constitution of India</h2>
+                        <p>Explore your fundamental rights and guiding principles in simple language.</p>
+                    </div>
+                    <div class="hub-grid">
+                        <div class="hub-card" data-query="Explain Part III of the Indian Constitution (Fundamental Rights) in simple terms.">
+                            <div class="card-icon"><i class="fa-solid fa-hand-fist"></i></div>
+                            <h3>Fundamental Rights</h3>
+                            <p>Learn about Right to Equality, Freedom of Speech, Right to Life (Article 21), and Constitutional Remedies.</p>
+                        </div>
+                        <div class="hub-card" data-query="What is the Right to Information Act (RTI) 2005? Explain how to file it and its main articles.">
+                            <div class="card-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+                            <h3>Right to Information (RTI)</h3>
+                            <p>How you can hold government bodies accountable and demand public records under the law.</p>
+                        </div>
+                        <div class="hub-card" data-query="Explain Consumer Protection Act 2019 rights in India for a regular consumer.">
+                            <div class="card-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+                            <h3>Consumer Rights</h3>
+                            <p>Rights against unfair trade practices, defect products, and how to file a complaint in Consumer Commissions.</p>
+                        </div>
+                        <div class="hub-card" data-query="What are the basic rights of tenants under Rent Control Acts in India?">
+                            <div class="card-icon"><i class="fa-solid fa-house-chimney-user"></i></div>
+                            <h3>Tenant Protections</h3>
+                            <p>Protection against arbitrary rent increases, illegal eviction, and rights regarding security deposits.</p>
+                        </div>
+                        <div class="hub-card" data-query="Explain employee rights under Indian Labor Law, salary disputes, termination notice, and maternity benefits.">
+                            <div class="card-icon"><i class="fa-solid fa-briefcase"></i></div>
+                            <h3>Labour & Work Rights</h3>
+                            <p>Legal provisions for notice periods, retrenchment compensation, work hours, and employee disputes.</p>
+                        </div>
+                        <div class="hub-card" data-query="Explain family law rights in India regarding marriage, divorce, maintenance, and inheritance.">
+                            <div class="card-icon"><i class="fa-solid fa-people-roof"></i></div>
+                            <h3>Family & Personal Law</h3>
+                            <p>Simplified details on marriage, maintenance rights (Section 125 CrPC), inheritance, and custody rights.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Full-screen loading overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display:none;">
+        <div class="loader-box">
+            <div class="justice-loader">
+                <i class="fa-solid fa-scale-balanced scale-anim"></i>
+            </div>
+            <p id="loading-text">Consulting Gemma 4 AI...</p>
+        </div>
+    </div>
+
+    <script src="app.js" defer></script>
+</body>
+</html>
